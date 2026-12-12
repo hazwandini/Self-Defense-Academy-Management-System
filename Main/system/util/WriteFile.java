@@ -4,8 +4,8 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
-import java.io.UncheckedIOException;
-//import javax.swing.JOptionPane;
+//import java.io.UncheckedIOException;
+import javax.swing.JOptionPane;
 
 public class WriteFile {
 
@@ -19,9 +19,9 @@ public class WriteFile {
     try (FileWriter writer = new FileWriter(file, true)) {   // append mode
         writer.write(line + "\n");                     // the line + a newline
     } catch (IOException e) {
-        throw new UncheckedIOException("Unable to write: " + file.getName(), e);
+        //throw new UncheckedIOException("Unable to write: " + file.getName(), e);
         //TODO: show this in GUI POPUP LATER
-        //JOptionPane.showMessageDialog(null,"Unable to write: " + file.getName());
+        JOptionPane.showMessageDialog(null,"Unable to write: " + file.getName());
     }
   }
       //clear file first then overwrite the file
@@ -35,7 +35,8 @@ public class WriteFile {
                 writer.write(line +"\n");
             }
         } catch (IOException e) {
-            throw new UncheckedIOException("Unable to write: " + file.getName(), e);
+            //throw new UncheckedIOException("Unable to write: " + file.getName(), e);
+            JOptionPane.showMessageDialog(null,"Unable to write: " + file.getName());
             // TODO: handle exception, later need to be changed into GUI version
         }
     }
