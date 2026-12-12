@@ -1,3 +1,4 @@
+
 package system.student;
 
 import system.util.CRUD;
@@ -22,37 +23,6 @@ public class StudentRating {
     public StudentRating(String studentID) {
         StudentData.validateId(studentID, "STU");
         this.studentID = studentID;
-    }
-
-    // CHECK ATTENDANCE USING SCHEDULE ID
-    private boolean hasAttended(String scheID) {
-
-        List<String[]> attendance =
-                CRUD.readFile(
-                        StudentData.getFile(FileMenu.ATTENDANCE));
-
-        for (int i = 1; i < attendance.size(); i++) {
-
-            String[] record = attendance.get(i);
-
-            if (record.length != 5) {
-                continue;
-            }
-
-            if (record[0].equals(scheID)
-                    && record[1].equals(studentID)) {
-
-                String status = record[2];
-
-                if (status.equalsIgnoreCase("PRESENT")
-                        || status.equalsIgnoreCase("LATE")) {
-
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     // ADD INSTRUCTOR RATING
@@ -120,12 +90,6 @@ public class StudentRating {
         if (scheduledDate.isAfter(LocalDate.now())) {
             throw new IllegalStateException(
                     "You cannot rate a class before its scheduled date.");
-        }
-
-        // VERIFY ATTENDANCE
-        if (!hasAttended(scheID)) {
-            throw new IllegalStateException(
-                    "You must attend this class before submitting a rating.");
         }
 
         // FIND INSTRUCTOR
