@@ -557,7 +557,7 @@ public class StaffOptionDialog extends javax.swing.JDialog {
         instructorRecordPanel.add(enterInstructorsIDTxtField, gridBagConstraints);
 
         instructorSearchLabel1.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        instructorSearchLabel1.setText("Enter Facilities ID (e,g,.FAC002):");
+        instructorSearchLabel1.setText("Enter instructor ID (e,g,.INS002):");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 3;
