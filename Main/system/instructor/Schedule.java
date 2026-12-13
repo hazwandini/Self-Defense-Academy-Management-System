@@ -68,21 +68,22 @@ public class Schedule{
     
         //CREATE A VALIATION WHERE DURATION MUST BE SET FIRST BEFORE CHOOSING THE TIME..
     private boolean isFreeSlot(LocalDate sd, LocalDate ed, String instID, LocalTime s1, LocalTime e1, List<Schedule> all){
-        
-        for(Schedule s : all ){
-            if(!s.getClassID().getInstructor().getId().equals(instID)){
-                continue;
-            }
+        for(LocalDate d = sd; !d.isAfter(ed); d = d.plusDays(7)){
+            for (Schedule s : all) {
+                if (!s.getDate().equals(d)) {
+                     continue;
+                }
 
-            
-            if(s.getDate().isBefore(sd) || s.getDate().isAfter(ed)){
-                continue;
-            }
-            
-            if(isOverlapTime(s1, e1, s.getStartTime(), s.getEndTime())){
-                return false;
+                if (!s.getClassID().getInstructor().getId().equals(instID)) {
+                    continue;
+                }
+
+                if (isOverlapTime(s1, e1, s.getStartTime(), s.getEndTime())) {
+                    return false;
+                }
             }
         }
+
         return true;
     }
 
@@ -113,13 +114,6 @@ public class Schedule{
         }
         
         return timeSlot;   
-    }
-    
-   
-    //Validation On dates
-    //non clickable event for the GUI if false
-    public boolean isFreeDate(LocalDate sd, LocalDate ed, String instID, int duration){
-        return !dispFreeTimeSlot(sd,ed, instID, duration).isEmpty();
     }
     
     /*================================================================================================================================= 
@@ -169,14 +163,23 @@ public class Schedule{
                     continue;
                 }
                 
+                boolean same = false;
                 //between 2 dates.. so if the instructor wanna create new class, the room will be checked that it is available for each recurring schedule;
                 //can also for reschedule.. 'ed' will be set the same as 'sd'...
-                //if it's not within the range dont need to check it's overlapping or not...
-                if(s.getDate().isBefore(sd) || s.getDate().isAfter(ed)){
-                    continue;
+                // Recuriing time need to check, cannot use ranges, or else it will act as if the schedule falls in those range of date
+                for(LocalDate d = sd; !sd.isAfter(ed); d = d.plusDays(7)){
+                    if (!s.getDate().equals(date)) {
+                        same = true;
+                        break;
+                    }
                 }
+                
+                if(!same){
+                   continue; 
+                }
+                
                 //returns false if it's overlaps
-                if(!isOverlapTime(s.getStartTime(), s.getEndTime(), sT, eT)){
+                if(isOverlapTime(s.getStartTime(), s.getEndTime(), sT, eT)){
                     f=false;
                     break;
                 }
