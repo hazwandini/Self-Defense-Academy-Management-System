@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 
 public class ManageAttendance {
@@ -29,6 +30,11 @@ public class ManageAttendance {
     public List<Attendance> getAtd(){
         return atdList;
     }
+    
+    public void setAtd(List<Attendance> atd){
+        this.atdList = atd;
+    }
+    
     // This one for generateing new Attendance
    
     public List<Schedule> dispNeedtoMarkSche(){
@@ -78,6 +84,7 @@ public class ManageAttendance {
                     case "Grade" -> x = a.getClassID().getGrade();
                     case "Class Name" -> x = a.getClassID().getClassName();
                     case "Class ID" -> x = a.getClassID().getID();
+                    case "Schedule ID" -> x = a.getID();
                 }
 
                 if (x.trim().toLowerCase().contains(key.trim().toLowerCase())){
@@ -202,46 +209,32 @@ public class ManageAttendance {
     // IT WORKSS KYHHHH
     public boolean markAttendance(Attendance att){
         String dateTime = att.getDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")); //put it inside the markAtd.
-        boolean f = false;
+        String[] x = {att.getSchedule().getID(), att.getStudent().getId(), att.getStatus().toString(), dateTime, att.getAtdOff().getId()};
         
-        List<String[]> updated = new ArrayList<>();
-        
-        for(Attendance a: atdList){
-            if(a.getSchedule().getID().equals(att.getSchedule().getID()) &&
-               a.getStudent().getId().equals(att.getStudent().getId())){
-                
-                String[] x = {att.getSchedule().getID(), att.getStudent().getId(),
-                            att.getStatus().toString(), dateTime, att.getAtdOff().getId()};
-                
-                updated.add(x);
-                f = true;
-            } else{
-                String[] x = {a.getSchedule().getID(), a.getStudent().getId(),
-                        a.getStatus().toString(), a.getDateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
-                        a.getAtdOff().getId()};
-                updated.add(x);
-            }
+        try {
+            CRUD.updateRecord("Attendance Officers", new File("data",FileMenu.ATTENDANCE), x);
+            return true;
+        } catch (NoSuchElementException e) {
+            return false;
         }
-        
-        if(f){
-            for(String[] u :updated){
-                
-                CRUD.updateRecord("Attendance Officers", new File("data",FileMenu.ATTENDANCE), u);
-            }
-        }
-        return f;
     }
     
     //will add each =
     public boolean generateAtd(String scheID){
         
         List<String[]> atds = new ArrayList<>();
+        
+        //since Update and mark shares the same ui, then if it existed it will be considered marked attendance and u allowed to update
         if(isAtdExist(scheID, atdList)){
             return true;
         }
+        List<String> student = new ArrayList<>();
         
         for(Booking b : Booking.loadBooking()){
-            if(!b.getStatus().equalsIgnoreCase("CONFIRMED")){
+            if(!b.getScheID().equals(scheID)){
+                continue;
+            }
+            if(!b.getStatus().equalsIgnoreCase("CONFIRMED") && !b.getStatus().equalsIgnoreCase("Completed")){
                 continue;
             }
             
@@ -250,25 +243,22 @@ public class ManageAttendance {
                     continue;
                 }
                 
-                //cross check in case it has existed before.. just a guard..
-
-                if(s.getID().equals(b.getScheID())){
+                //prevents dup 
+                if(!student.contains(b.getStudent())){
                     //uhh I think better to use string cuz I only wanna add the value...
                     String[] x = {s.getID(), b.getStudent(), AttendStats.ABSENT.toString(),
                         LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")), atdOffID };
                     atds.add(x);
+                    student.add(b.getStudent());
                 }
             }
         }
-        System.out.println("Size: " + atds.size());
+        
         if(!atds.isEmpty()){
             
             for(String[] a: atds){
-        
                 CRUD.addRecord("Attendance Officers", new File("data",FileMenu.ATTENDANCE), a);
-        
             }
-                    System.out.println("return true");
             return true;
         }
         System.out.println("Return false");

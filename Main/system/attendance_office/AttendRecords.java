@@ -5,7 +5,9 @@ import java.io.File;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import system.instructor.Schedule;
 
 
  public class AttendRecords {
@@ -36,6 +38,7 @@ import java.util.List;
             this.student=stu;
             this.status =stat;
             this.dT = dT;
+            
         }
 
         public String getClassName(){return className;}
@@ -58,8 +61,7 @@ import java.util.List;
 
 
 
-        public List<AttendRecords> displayRecords(){
-            List<Attendance> atds = Attendance.loadAtd();
+        public List<AttendRecords> displayRecords(List<Attendance> atds){
 
             List<AttendRecords> records = new ArrayList<>();
 
@@ -71,23 +73,19 @@ import java.util.List;
                         ar.getStudent().getName(), ar.getStatus(), ar.getSchedule().getDate(),
                         ar.getSchedule().getStartTime()+"-"+ar.getSchedule().getEndTime(),
                         ar.getAtdOff().getName(), ar.getDateTime()));
-                
-
             }
+            records.sort(Comparator.comparing(AttendRecords::getDT).reversed());
             return records;
         }
         //maybe can remove recordList and put it inside the parameter?
-        public List<AttendRecords> searchRecords(String keyword, String cat){
-            List<AttendRecords> recordList = displayRecords();
+        public List<AttendRecords> searchRecords(String keyword, String cat, List<AttendRecords> recordList){
+            
             List<AttendRecords> filtered = new ArrayList<>();
 
             if(keyword.isEmpty()){
+                System.out.println("test");
                 return recordList;
             }
-
-            List<String[]> ff = CRUD.readFile(new File("data",FileMenu.ATTENDANCE));
-
-
             for(AttendRecords a : recordList){
                 String x = "";
                 switch(cat){
@@ -97,7 +95,8 @@ import java.util.List;
                     case "Grade" -> x = a.getGrade();
                     case "Status" -> x = a.getStat().toString();
                     case "Marked by" -> x = a.getAttendOff();
-                    case "Class" -> x = a.getClassName();
+                    case "Class Name" -> x = a.getClassName();
+                    case "Class ID" -> x = a.getClassID();
                 }
 
                 if (x.trim().toLowerCase().contains(keyword.trim().toLowerCase())){
