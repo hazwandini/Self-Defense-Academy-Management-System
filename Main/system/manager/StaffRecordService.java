@@ -30,7 +30,7 @@ public class StaffRecordService {
         return staffRows;
 
     }
-
+    
     public List<String[]> searchRows(File file, String column1, String value1,
                                      String column2, String value2) {
         String[] header = getHeader(file);
@@ -73,6 +73,7 @@ public class StaffRecordService {
         }
         return result;
     }
+
 
     public List<String[]> searchByDateRange(File file, String dateColumn, LocalDate from, LocalDate to){
         if (from.isAfter(to)) {

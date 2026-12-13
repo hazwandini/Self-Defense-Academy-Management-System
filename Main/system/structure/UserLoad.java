@@ -28,53 +28,45 @@ public class UserLoad extends User {
         
         File file = new File("data",FileMenu.ADMIN); 
         List<String[]> read = CRUD.readFile(file); 
-        read.remove(0);
         List<AdminAccount> vals = new ArrayList<>(); 
         try{
-            for (String[] s : read) {
-            // deactivated (N/A) or broken row: skip it and go to the next row
-            if (s.length < 9 || s[1].equalsIgnoreCase(FileMenu.EMPTY_DOMAIN)) {
-            continue;
-               }
-            try {
-              vals.add(AdminAccount.fromRow(s));
-            } catch (DateTimeParseException e) {
-        // one bad date only skips this row, not the rest
-          System.out.println("Skipped bad admin row: " + s[0]);
-          }
-         }       
-        }catch (ArrayIndexOutOfBoundsException e){
-            System.out.println("Array Index Out Of Bound occurs, Adminstrator");
+            for (int x = 1; x < read.size(); x++){
+                String[] row = read.get(x);
+                // check the row, if it has N/A or not correct length, it will skip to next row, instead of break
+                if (row.length < 9 || row[1].equalsIgnoreCase(FileMenu.EMPTY_DOMAIN)) {
+                    continue;
+                }try{
+                      vals.add(AdminAccount.fromRow(row));
+                    } catch(DateTimeParseException e){
+                        System.out.println("Invalid administrator row: " + row[0]);
+                    }
+            }       
         } catch(DateTimeParseException e){
-            System.out.println("Invalid parsing the time format, Administrator");
+            System.out.println("Invalid parsing the time format, administrator");
         } catch (NullPointerException e){
-            System.out.println("There is Null value, Administrator");
+            System.out.println("There is Null value, administrator");
         }
         
         return vals;
     }
 
-    public static List<StaffAccount> loadManager() throws IllegalArgumentException{
+    public static List<StaffAccount> loadManager(){
         
         File file = new File("data",FileMenu.MANAGER); 
         List<String[]> read = CRUD.readFile(file); 
-        read.remove(0);
         List<StaffAccount> vals = new ArrayList<>(); 
         try{
-            for (String[] s : read) {
-            // deactivated (N/A) or broken row: skip it and go to the next row
-           if (s.length < 9 || s[1].equalsIgnoreCase(FileMenu.EMPTY_DOMAIN)) {
-             continue;
-          }
-           try {
-             vals.add(StaffAccount.fromRow(s));
-             } catch (DateTimeParseException e) {
-             // one bad date only skips this row, not the rest
-             System.out.println("Skipped bad manager row: " + s[0]);
-              }
-          }        
-        }catch (ArrayIndexOutOfBoundsException e){
-            System.out.println("Array Index Out Of Bound occurs, Manager");
+            for (int x = 1; x < read.size(); x++){
+                String[] row = read.get(x);
+                // check the row, if it has N/A or not correct length, it will skip to next row, instead of break
+                if (row.length < 9 || row[1].equalsIgnoreCase(FileMenu.EMPTY_DOMAIN)) {
+                    continue;
+                }try{
+                      vals.add(StaffAccount.fromRow(row));
+                    } catch(DateTimeParseException e){
+                        System.out.println("Invalid manager row: " + row[0]);
+                    }
+            }       
         } catch(DateTimeParseException e){
             System.out.println("Invalid parsing the time format, Manager");
         } catch (NullPointerException e){
