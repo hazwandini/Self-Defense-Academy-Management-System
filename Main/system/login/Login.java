@@ -175,6 +175,4 @@ public class Login{
 // this one to close the main menu..
             default:
                 JOptionPane.showMessageDialog(null,"ERRORR");
-*/    
-
-
+*/ 

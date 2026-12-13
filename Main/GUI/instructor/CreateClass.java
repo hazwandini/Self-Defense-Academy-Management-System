@@ -325,7 +325,9 @@ public class CreateClass extends javax.swing.JFrame {
             Window window = SwingUtilities.getWindowAncestor(this);
 
             if (window != null) {
-                window.dispose();
+                ManageSchedue ms = new ManageSchedue(instID);
+                ms.setVisible(true);
+                 this.dispose();
             }
         }else{
             JOptionPane.showMessageDialog(null, "Failed to create a new class", "FAIL", JOptionPane.INFORMATION_MESSAGE);
@@ -339,11 +341,9 @@ public class CreateClass extends javax.swing.JFrame {
     }                                       
 
     private void cancelbtnActionPerformed(java.awt.event.ActionEvent evt) {                                          
-        Window window = SwingUtilities.getWindowAncestor(this);
-
-        if(window != null){
-            window.dispose();
-        }
+        ManageSchedue ms = new ManageSchedue(instID);
+        ms.setVisible(true);
+         this.dispose();
     }                                         
 
     private void datespnPropertyChange(java.beans.PropertyChangeEvent evt) {                                       

@@ -22,6 +22,8 @@ public class DispClass extends javax.swing.JPanel {
         initComponents();
         this.instID = instID;
         this.mc = mc;
+        mc.updateStatus();
+        
         setInfo();
     }
 
@@ -273,7 +275,7 @@ public class DispClass extends javax.swing.JPanel {
         gradelbl.setText(mc.getGrade());
         timelbl.setText(mc.getStartTime().toString() +"-"+ mc.getEndTime().toString());
         roomlbl.setText(mc.getRoom().getName() +" ("+ mc.getRoom().getName() + ")");
-        studNumlbl.setText(Integer.toString(mc.countStudent()));
+        studNumlbl.setText(Integer.toString(mc.getMaxStudent()));
         totSchedulelbl.setText(Integer.toString(mc.countSchedule()));
     }
     
