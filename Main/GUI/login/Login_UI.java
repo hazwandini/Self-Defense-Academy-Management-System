@@ -126,11 +126,9 @@ public class Login_UI extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void emailtxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_emailtxtActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_emailtxtActionPerformed
 
     private void pwtxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_pwtxtActionPerformed
-        // TODO add your handling code here:
     }//GEN-LAST:event_pwtxtActionPerformed
 
     private void emailtxtFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_emailtxtFocusGained

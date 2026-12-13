@@ -310,7 +310,6 @@ public class FacilityProblemsForm extends javax.swing.JFrame {
     }//GEN-LAST:event_searchBtnActionPerformed
 
     private void tblIssueMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblIssueMouseClicked
-        // TODO add your handling code here:
     }//GEN-LAST:event_tblIssueMouseClicked
 
     private void clearBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearBtnActionPerformed
