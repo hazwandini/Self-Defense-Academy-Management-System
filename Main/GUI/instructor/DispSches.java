@@ -223,7 +223,7 @@ public class DispSches extends javax.swing.JPanel {
         if(sche.getDate().isAfter(date)){
             int select = JOptionPane.showConfirmDialog(null, "Are you sure you want to cancel this schedule?" + sche.getID(), "Cancellation Confirmation", JOptionPane.YES_NO_OPTION);
             if(select == 0){
-                if(cancelCompSchedule(manage.cancelSchedule(sche))){
+                if(cancelCompSchedule(manage.changeScheduleStatus(sche, ScheStats.CANCELLED))){
                         reschebtn.setEnabled(false);
                         cancelbtn.setEnabled(false);
                         completebtn.setEnabled(false);
@@ -243,7 +243,7 @@ public class DispSches extends javax.swing.JPanel {
                 int select = JOptionPane.showConfirmDialog(null, "The Class" +sche.getID()+ " " + sche.getDate()+ " (" + timeFormat+ ") "+"will begin today.\nAre you sure you want to cancel?",
                         "Cancelation Confirmation", JOptionPane.YES_NO_OPTION);
                 if(select == 0){
-                    if(cancelCompSchedule(manage.cancelSchedule(sche))){
+                    if(cancelCompSchedule(manage.changeScheduleStatus(sche, ScheStats.CANCELLED))){
                         reschebtn.setEnabled(false);
                         cancelbtn.setEnabled(false);
                         completebtn.setEnabled(false);
@@ -273,7 +273,7 @@ public class DispSches extends javax.swing.JPanel {
                     + "Are you sure you want to mark it as COMPLETED?", "Completion Confirmation",JOptionPane.YES_NO_OPTION);
 
             if (select == 0) {
-                if(cancelCompSchedule(manage.completeSchedule(sche))){
+                if(cancelCompSchedule(manage.changeScheduleStatus(sche, ScheStats.COMPLETED))){
                                             reschebtn.setEnabled(false);
                         cancelbtn.setEnabled(false);
                         completebtn.setEnabled(false);
@@ -285,14 +285,24 @@ public class DispSches extends javax.swing.JPanel {
         }else if(sche.getDate().equals(date)){
 
             if(sche.getEndTime().isAfter(time)&& !sche.getStartTime().isAfter(time)){
-                JOptionPane.showMessageDialog(null, "The class is currently ongoing!\nYou cannot mark it as COMPLETED yet.","Completion Denied", JOptionPane.WARNING_MESSAGE);
+                int select = JOptionPane.showConfirmDialog(null, "The class is currently ongoing!\nAre you sure you want to mark it as complete?.","Completion Confirmation", JOptionPane.YES_NO_OPTION);
+                if (select == 0) {
+                    if(cancelCompSchedule(manage.changeScheduleStatus(sche, ScheStats.COMPLETED))){
+                                                reschebtn.setEnabled(false);
+                            cancelbtn.setEnabled(false);
+                            completebtn.setEnabled(false);
+                            this.setBackground(Color.LIGHT_GRAY);
+                            statslbl.setText(ScheStats.CANCELLED.toString());
+                    }
+                }
+                
             }else if(sche.getEndTime().isBefore(time)){
 
                 int select = JOptionPane.showConfirmDialog(null, "The class " + sche.getID() + " (" + timeFormat + ") has already ended.\nAre you sure you want to mark it as COMPLETED?",
                         "Completion Confirmation", JOptionPane.YES_NO_OPTION);
 
                 if (select == 0) {
-                    if(cancelCompSchedule(manage.completeSchedule(sche))){
+                    if(cancelCompSchedule(manage.changeScheduleStatus(sche, ScheStats.COMPLETED))){
                                                 reschebtn.setEnabled(false);
                             cancelbtn.setEnabled(false);
                             completebtn.setEnabled(false);

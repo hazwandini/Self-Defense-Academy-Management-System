@@ -156,7 +156,9 @@ public class Instructor_Menu extends javax.swing.JFrame {
     }                                        
 
     private void classBtnActionPerformed(java.awt.event.ActionEvent evt) {                                         
-        // TO DO WAIT FOR OTHER
+        ManageSchedue ms = new ManageSchedue(id);
+        ms.setVisible(true);
+        this.dispose();
     }                                        
 
     private void ratingBtnActionPerformed(java.awt.event.ActionEvent evt) {                                          

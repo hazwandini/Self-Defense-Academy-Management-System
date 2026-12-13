@@ -1,20 +1,19 @@
-
 package GUI.instructor;
 
+import system.instructor.Schedule;
 import system.instructor.*;
 import system.instructor.MAClass.ClassStats;
 import system.util.*;
 import system.structure.Instructor;
 import java.awt.Color;
-import java.awt.Window;
 import java.io.File;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Date;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
 
 public class CreateClass extends javax.swing.JFrame {
 
@@ -24,12 +23,13 @@ public class CreateClass extends javax.swing.JFrame {
     
     public CreateClass(String instID) {
         initComponents();
-        
+        this.setTitle("Create Class");
         this.instID = instID;
         
         this.inst = Instructor.findInst(instID);
         
-        gradebox.setSelectedItem(inst.getGrade());
+        
+        gradebox.setSelectedItem(inst.getGrade().toUpperCase());
         discbox.addItem(inst.getSpeciality());
     }
 
@@ -131,7 +131,6 @@ public class CreateClass extends javax.swing.JFrame {
 
         datespn.setModel(new javax.swing.SpinnerNumberModel(16, 16, 56, 1));
         datespn.addChangeListener(this::datespnStateChanged);
-        datespn.addPropertyChangeListener(this::datespnPropertyChange);
 
         cancelbtn.setText("Cancel");
         cancelbtn.addActionListener(this::cancelbtnActionPerformed);
@@ -303,12 +302,23 @@ public class CreateClass extends javax.swing.JFrame {
     }                                  
 
     private void createbtnActionPerformed(java.awt.event.ActionEvent evt) {                                          
-        if(getClassName().isBlank()){
+        if(getClassName().isBlank() || getClassName().equals("Class Name cannot be EMPTY!")){
             nametxt.setText("Class Name cannot be EMPTY!");
             nametxt.setForeground(Color.red);
         }
-        if(getDiscipline().isBlank()){
-
+        LocalDateTime now = LocalDateTime.of(Schedule.DATENOW, Schedule.TIMENOW);
+        LocalDateTime dt = LocalDateTime.of(getStartDate(), getStartTime());
+        if(!dt.isAfter(now)){
+            JOptionPane.showMessageDialog(null, "Invalid date and time, cannot be in the past");
+            return;
+        }
+        if(getRoom().isEmpty() || getRoom() == null){
+            JOptionPane.showMessageDialog(null, "Room cannot be empty!");
+            return;
+        }
+        if(getTime().isEmpty() || getTime() == null){
+            JOptionPane.showMessageDialog(null, "You must select a time slot!");
+            return;
         }
 
         int select = JOptionPane.showConfirmDialog(null, "Class Name :" +getClassName()+
@@ -322,11 +332,11 @@ public class CreateClass extends javax.swing.JFrame {
             if(!addClass()){
                 return;
             }
-            Window window = SwingUtilities.getWindowAncestor(this);
-
-            if (window != null) {
-                window.dispose();
-            }
+            ManageSchedue ms = new ManageSchedue(instID);
+            ms.setVisible(true);
+            
+            this.dispose();
+            
         }else{
             JOptionPane.showMessageDialog(null, "Failed to create a new class", "FAIL", JOptionPane.INFORMATION_MESSAGE);
 
@@ -339,16 +349,11 @@ public class CreateClass extends javax.swing.JFrame {
     }                                       
 
     private void cancelbtnActionPerformed(java.awt.event.ActionEvent evt) {                                          
-        Window window = SwingUtilities.getWindowAncestor(this);
-
-        if(window != null){
-            window.dispose();
-        }
+        ManageSchedue ms = new ManageSchedue(instID);
+        ms.setVisible(true);
+        this.dispose();
     }                                         
-
-    private void datespnPropertyChange(java.beans.PropertyChangeEvent evt) {                                       
-        
-    }                                      
+                                   
     //updates the end date every time user increase the value
     private void datespnStateChanged(javax.swing.event.ChangeEvent evt) {                                     
         if(sdc.getDate() == null){
@@ -428,11 +433,7 @@ public class CreateClass extends javax.swing.JFrame {
         
         return LocalTime.parse(time[1]);
     }
-    
-    //setters to add the value inside a class object
-    private void setInfo(){
-        
-    }
+   
     
     private void setEndDate(){
         if(sdc != null){
@@ -474,10 +475,10 @@ public class CreateClass extends javax.swing.JFrame {
     
     private boolean addClass(){
         ManageSchedules ms = new ManageSchedules(instID);
-        String id = IDGenerator.generateNextID(new File(FileMenu.CLASS), MAClass.CLASS_PREFIX);
+        String id = IDGenerator.generateNextID(new File("data", FileMenu.CLASS), MAClass.CLASS_PREFIX);
         //THE PRICE LATER CHANGE
         switch(ms.createClass(new MAClass(id, inst, getDiscipline(),getClassName(),getGrade(), getMaxStudent(), 
-        Room.findRoom(getRoom()), getStartDate(), getEndDate(), getStartTime(), getEndTime(), ClassStats.ACTIVE, 5*2.5), getDateSpan())){
+        Room.findRoom(getRoom()), getStartDate(), getEndDate(), getStartTime(), getEndTime(), ClassStats.ACTIVE, getTimeSpan()*0.3), getDateSpan())){
             case ScheError.PAST_SCHE->{
                 JOptionPane.showMessageDialog(null, ScheError.PAST_SCHE.getDesc());
                 return false;

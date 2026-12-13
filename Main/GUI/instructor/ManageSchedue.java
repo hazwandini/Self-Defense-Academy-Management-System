@@ -150,10 +150,9 @@ public class ManageSchedue extends javax.swing.JFrame {
     }                                         
 
     private void backbtnActionPerformed(java.awt.event.ActionEvent evt) {                                        
-        Window w = SwingUtilities.getWindowAncestor(this);
-        if(w!=null){
-            w.dispose();
-        }
+        Instructor_Menu im = new Instructor_Menu(instID);
+        im.setVisible(true);
+        this.dispose();
     }                                       
 
     private void searchbtnActionPerformed(java.awt.event.ActionEvent evt) {                                          
@@ -201,7 +200,9 @@ public class ManageSchedue extends javax.swing.JFrame {
     }                                        
     
     private void dispClass(){
-        int i = 1;
+        classContainer.removeAll();
+        try{
+            int i = 1;
         for(MAClass m : ms.viewInstClasses()){
             dc = new DispClass(instID, m);
             
@@ -210,33 +211,14 @@ public class ManageSchedue extends javax.swing.JFrame {
         }
         classContainer.setLayout(new BoxLayout(classContainer, BoxLayout.Y_AXIS));
         classContainer.setPreferredSize(new Dimension(dc.getPreferredSize().width, dc.getPreferredSize().height * (i)));
+        }catch (NullPointerException e){
+            System.out.println("Null Pointer");
+        }
         
+        classContainer.repaint();
+        classContainer.revalidate();
     }
     
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new ManageSchedue("INS001").setVisible(true));
-    }
 
     // Variables declaration - do not modify                     
     private javax.swing.JButton backbtn;

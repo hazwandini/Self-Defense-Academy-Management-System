@@ -1,19 +1,18 @@
 
 package GUI.instructor;
 
-import system.instructor.ManageSchedules;
+import system.instructor.*;
 import system.util.Room;
-import system.instructor.ScheError;
-import system.instructor.Schedule;
-import java.awt.Window;
+
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Date;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
+
 
 /**
  *
@@ -29,8 +28,10 @@ public class Reschedule extends javax.swing.JFrame {
     public Reschedule(String instID, Schedule sche) {
         
         initComponents();
+        this.setTitle("Reschedule");
         this.instID = instID;
         this.sche = sche;
+        durationspn.setEnabled(false);
         discbox.setSelectedItem(sche.getClassID().getDiscipline());
         setInfo();
         
@@ -105,7 +106,6 @@ public class Reschedule extends javax.swing.JFrame {
 
         discbox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Judo", "Karate", "Kung Fu", "MMA", "Muay Thai", "Taekwondo" }));
         discbox.setEnabled(false);
-        discbox.addActionListener(this::discboxActionPerformed);
 
         gradebox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Beginner", "Intermediate", "Advance" }));
         gradebox.setEnabled(false);
@@ -258,10 +258,30 @@ public class Reschedule extends javax.swing.JFrame {
     }//GEN-LAST:event_sdcPropertyChange
 
     private void createbtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createbtnActionPerformed
+        if(sche.getClassID().getStartDate().isAfter(getStartDate()) || sche.getClassID().getEndDate().isBefore(getStartDate()) ){
+            JOptionPane.showMessageDialog(null, "Cannot reschedule pass the class period");
+            return;
+        }
+        
+        LocalDateTime now = LocalDateTime.of(Schedule.DATENOW, Schedule.TIMENOW);
+        LocalDateTime dt = LocalDateTime.of(getStartDate(), getStartTime());
+        if(!dt.isAfter(now)){
+            JOptionPane.showMessageDialog(null, "Invalid date and time, cannot be in the past");
+            return;
+        }
+        if(getRoom().isEmpty() || getRoom() == null){
+            JOptionPane.showMessageDialog(null, "Room cannot be empty!");
+            return;
+        }
+        if(getTime().isEmpty() || getTime() == null){
+            JOptionPane.showMessageDialog(null, "You must select a time slot!");
+            return;
+        }
+        
         Schedule updated = new Schedule(sche.getID(), sche.getClassID(), getStartDate(), getStartTime(), getEndTime(), 
                 Room.findRoom(getRoom()), sche.getStatus());
         
-
+        
         int select = JOptionPane.showConfirmDialog(null, "Class Name :" +getClassName()+
             "\nDiscipline: "+getDiscipline() + "\nGrade: "+getGrade() +
             "\nMaximum Students: " +getMaxStudent() +
@@ -273,22 +293,15 @@ public class Reschedule extends javax.swing.JFrame {
             if(!reschedule(updated)){
                 return;
             }
-            
-            Window window = SwingUtilities.getWindowAncestor(this);
-
-            if (window != null) {
-                window.dispose();
-            }
+             ClassSchedules cs = new ClassSchedules(instID, sche.getClassID());
+            cs.setVisible(true);
+            this.dispose();
         }else{
             JOptionPane.showMessageDialog(null, "Failed to create a new class", "FAIL", JOptionPane.INFORMATION_MESSAGE);
 
         }
     }//GEN-LAST:event_createbtnActionPerformed
 
-    private void discboxActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_discboxActionPerformed
-        String disc = discbox.getSelectedItem().toString();
-
-    }//GEN-LAST:event_discboxActionPerformed
 
     private void cancelbtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cancelbtnActionPerformed
         ClassSchedules cs = new ClassSchedules(instID, sche.getClassID());
