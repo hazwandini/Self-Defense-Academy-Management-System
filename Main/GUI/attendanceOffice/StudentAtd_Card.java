@@ -133,10 +133,10 @@ public class StudentAtd_Card extends javax.swing.JPanel {
     private void presTbutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_presTbutActionPerformed
         AttendStats status = AttendStats.PRESENT;
         LocalDateTime dT = LocalDateTime.now();
-        
+       
         
         Attendance atd = new Attendance(attendance.getSchedule(), attendance.getStudent(),status, dT, AttendanceOfficer.findAO(atdOffID));
-        System.out.println(AttendanceOfficer.findAO(atdOffID).getName());
+        
         if(!am.markAttendance(atd)){
             JOptionPane.showMessageDialog(null, "Cannot update!");
         }

@@ -31,7 +31,7 @@ public class MarkAtd extends javax.swing.JFrame {
         this.setTitle("Mark Student Attendance");
         this.sche = sche;
         this.atdOffID = atdOffID;
-        
+        // Refresh Attendance
        this.ma = new ManageAttendance(atdOffID);
         //get all information need to be loaded.. later change to Attendance
          atds = Attendance.getScheduleAttendance(ma.getAtd(), sche.getID());
@@ -171,10 +171,10 @@ public class MarkAtd extends javax.swing.JFrame {
     }//GEN-LAST:event_backbtnActionPerformed
 
     private void searchbtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchbtnActionPerformed
-        long start = System.nanoTime();
+        
         String key = searchtxt.getText();
         String cat = catbox.getSelectedItem().toString();
-        if((key.isBlank() || key.equals("Type to Search"))){
+        if((key.isBlank() || key.equals("Type to Search") || key.equals("Please key in the keyword"))){
             searchtxt.setText("Please key in the keyword");
             searchtxt.setForeground(Color.red);
             return;
@@ -188,8 +188,7 @@ public class MarkAtd extends javax.swing.JFrame {
             return;
         }
         loadStudent(atdList);
-        System.out.println("Preferred size: " +
-    (System.nanoTime() - start) / 1_000_000 + " ms");
+        
     }//GEN-LAST:event_searchbtnActionPerformed
 
     private void searchtxtActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_searchtxtActionPerformed
@@ -197,6 +196,10 @@ public class MarkAtd extends javax.swing.JFrame {
     }//GEN-LAST:event_searchtxtActionPerformed
 
     private void resetbtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_resetbtnActionPerformed
+        //need TO REfresh it...
+        ma.setAtd(Attendance.loadAtd());
+        
+        atds = Attendance.getScheduleAttendance(ma.getAtd(), sche.getID());
         loadStudent(atds);
     }//GEN-LAST:event_resetbtnActionPerformed
 
@@ -221,6 +224,7 @@ public class MarkAtd extends javax.swing.JFrame {
             //need to reduce the load cuz this constructor will always load the list, so instead of each panel load 1 time, just pass it through will make it much faster
             
             for(Attendance a : atds){
+                
                 studPanel = new StudentAtd_Card(a, atdOffID,ma);
 
                 studPanel.setStudentName(a.getStudent().getName());
@@ -253,7 +257,7 @@ public class MarkAtd extends javax.swing.JFrame {
         dtlbl.setText(date.getDayOfWeek().name() + ", " + date.toString());
         dtlbl.setAlignmentX(RIGHT_ALIGNMENT);
         namegradelbl.setText(sche.getClassID().getClassName() + " - " + sche.getClassID().getGrade());
-        instdisclbl.setText(sche.getClassID().getInstructor().getId() + " - "+ sche.getClassID().getDiscipline());
+        instdisclbl.setText(sche.getID()+ " - "+ sche.getClassID().getDiscipline());
     }
     
 

@@ -12,6 +12,7 @@ import java.util.Date;
 import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import system.attendance_office.Attendance;
 
 
 public class AtdRecord extends javax.swing.JFrame {
@@ -25,12 +26,17 @@ public class AtdRecord extends javax.swing.JFrame {
     
     private AttendRecords attendRec;
     private String atdOffID;
+    private List<Attendance> atds;
+    private List<AttendRecords> displayed;
     
     public AtdRecord(String aoid) {
         initComponents();
         this.atdOffID = aoid;
+        
         attendRec = new AttendRecords();
-        loadTable(attendRec.displayRecords());
+           atds = Attendance.loadAtd();
+        displayed = attendRec.displayRecords(atds);
+        loadTable(displayed);
         
     }
 
@@ -116,7 +122,7 @@ public class AtdRecord extends javax.swing.JFrame {
         searchbtn.setText("Search");
         searchbtn.addActionListener(this::searchbtnActionPerformed);
 
-        catbox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Class ID", "Class Name", "Instructor", "Discipline", "Grade", "Student", "Status", "Date", "MarkedBy" }));
+        catbox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Class ID", "Class Name", "Instructor", "Discipline", "Grade", "Student", "Status", "MarkedBy" }));
 
         sdc.setToolTipText("Start Date");
 
@@ -195,7 +201,7 @@ public class AtdRecord extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void resetbtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_resetbtnActionPerformed
-        loadTable(attendRec.displayRecords());
+        loadTable(attendRec.displayRecords(atds));
     }//GEN-LAST:event_resetbtnActionPerformed
 
     private void searchtxtFocusGained(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_searchtxtFocusGained
@@ -242,7 +248,7 @@ public class AtdRecord extends javax.swing.JFrame {
         
 
         
-        List<AttendRecords> arList = attendRec.searchRecords(key, cat);
+        List<AttendRecords> arList = attendRec.searchRecords(key, cat,displayed);
         
         if(sd != null && ed != null){
             // Convert Date to LocalDate, can't use parse cuz it returns in GMT as well..
