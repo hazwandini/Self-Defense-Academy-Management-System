@@ -63,7 +63,18 @@ public class CRUD {
         for(int i = 1; i < rows.size(); i ++){
             String[] rowData = rows.get(i);
             
-            if (rowData[0].equals(newRow[0])){
+            boolean match;
+            // Combine scheid and stud id to create a new value
+            if (file.getName().equals(FileMenu.ATTENDANCE)) {
+                match = rowData[0].equals(newRow[0])
+                        && rowData[1].equals(newRow[1]);
+            } else {
+                //for other files that has unique record ID
+                match = rowData[0].equals(newRow[0]);
+            }
+
+            
+            if (match){
                 rows.set(i, newRow);
                 WriteFile.overWriteFile(file, rows);
                 return rowData;
@@ -100,17 +111,8 @@ public class CRUD {
         
         for(int i = 1; i < rows.size(); i ++){
             String[] rowData = rows.get(i);
-            boolean match;
-            // Combine scheid and stud id to create a new value
-            if (file.getName().equals(FileMenu.ATTENDANCE)) {
-                match = rowData[0].equals(newRow[0]) && rowData[1].equals(newRow[1]);
-            } else {
-                //for other files that has unique record ID
-                match = rowData[0].equals(newRow[0]);
-            }
-
             
-            if (match){
+            if (rowData[0].equals(ID)){
                 String[] newRow = new String[rowData.length];
                 newRow[0] = ID;
                 for (int j = 1; j < newRow.length;j++){
