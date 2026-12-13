@@ -26,7 +26,7 @@ public class Schedule{
     
     private final int slotInterval = 5;
     private final LocalTime OPEN = LocalTime.of(14, 0); //academy starts open time
-    private final LocalTime CLOSE = LocalTime.of(21, 0); // academy close time
+    private final LocalTime CLOSE = LocalTime.of(21, 00); // academy close time
     private final int MIN_DURATION = 45;
     private final int MAX_DURATION =150;
     
@@ -249,7 +249,7 @@ public class Schedule{
         List<String> students = new ArrayList<>();
         
         for(Booking b : list){
-            if(!b.getStatus().equalsIgnoreCase("Confirmed")|| !b.getStatus().equalsIgnoreCase("Completed")) {
+            if(!b.getStatus().equalsIgnoreCase("Confirmed") && !b.getStatus().equalsIgnoreCase("Completed")) {
                 continue;
             }
             
@@ -258,7 +258,9 @@ public class Schedule{
             }
             // In case there's 2 student book and has paid for the class
             if(students.contains(b.getStudent())){
-                throw new IllegalArgumentException("There is a duplicate student booking the same class");
+                System.out.println("There is double: " + b.getStudent());
+                continue;
+                
             }
             students.add(b.getStudent());
             count++;
@@ -277,7 +279,9 @@ public class Schedule{
             }
             // In case there's 2 student book and has paid for the class
             if(students.contains(a.getStudent().getId())){
-                throw new IllegalArgumentException("There is a duplicate student booking the same class");
+                System.out.println("There is double: " + a.getStudent().getId());
+                continue;
+                
             }
             students.add(a.getStudent().getId());
             count++;
@@ -299,7 +303,7 @@ public class Schedule{
 
     //sorting all schedules from the earliest schedule to the latest..
     public static void sortScheDateTime(List<Schedule> l) {
-        l.sort(Comparator.comparing(Schedule::getDate).thenComparing(Schedule::getStartTime));
+        l.sort(Comparator.comparing(Schedule::getDate).thenComparing(Schedule::getStartTime).reversed());
     }
     
     public static boolean isOverlapTime(LocalTime st1, LocalTime ed1, LocalTime st2, LocalTime ed2){ 

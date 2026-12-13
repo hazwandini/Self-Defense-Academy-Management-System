@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
  *
@@ -15,7 +16,7 @@ import java.util.List;
  */
 public class ManageSchedules{
     private static final String SCHEDULE_PREFIX = "SCH";
-    private static final String ROLE = "Instructors";
+    public static final String ROLE = "Instructors";
     
     
     
@@ -157,43 +158,20 @@ public class ManageSchedules{
             return ScheError.CANCELLED_CLASS;
         }
         
-        boolean found = false;
         
-        //String[] header = {"scheID", "classID", "date", "startTime", "endTime", "roomID", "status"};
-        
-        List<String[]> updated = new ArrayList<>();
-        //updated.add(header);
-        
-        
-        for(Schedule s : Schedule.loadSchedule()){
-            if(s.getID().equals(sche.getID())){
-                String[] x = {sche.getID(), sche.getClassID().getID(), sche.getDate().toString(),
-                    sche.getStartTime().toString(), sche.getEndTime().toString(), 
-                    sche.getRoom().getID(), ScheStats.RESCHEDULED.toString()};
-                
-                updated.add(x);
-                
-                found = true;
-            } else{
-                //old schedule, untouched
-                String[] x = {s.getID(), s.getClassID().getID(), s.getDate().toString(),
-                    s.getStartTime().toString(), s.getEndTime().toString(), 
-                    s.getRoom().getID(), s.getStatus().toString()};
-                updated.add(x);
-            }
-        }
-        
-        if(found){
-            for(String[] u :updated){
-                CRUD.updateRecord(ROLE, new File("data",FileMenu.SCHEDULE), u);
-            }
+       try{
+           String[] x = {sche.getID(), sche.getClassID().getID(), sche.getDate().toString(),
+            sche.getStartTime().toString(), sche.getEndTime().toString(), sche.getRoom().getID(), ScheStats.RESCHEDULED.toString()};
+           CRUD.updateRecord(ROLE, new File("data",FileMenu.SCHEDULE), x);     
             return ScheError.SUCCESS;
+        }catch (NoSuchElementException e){
+            return ScheError.MISSING;
+        } catch (NullPointerException e){
+            return ScheError.MISSING;
         }
-        
-        return ScheError.MISSING;
     }
     
-    public ScheError cancelSchedule(Schedule sche){
+    public ScheError changeScheduleStatus(Schedule sche, ScheStats status){
         
         if(sche == null){
             return ScheError.MISSING;
@@ -204,87 +182,21 @@ public class ManageSchedules{
         if(sche.getStatus() == ScheStats.CANCELLED){
             return ScheError.CANCELLED_CLASS;
         }
-        
-        boolean found = false;
-        
-        //String[] header = {"scheID", "classID", "date", "startTime", "endTime", "roomID", "status"};
-        
-        List<String[]> updated = new ArrayList<>();
-        //updated.add(header);
-        List<Schedule> sc = Schedule.loadSchedule();
-        // only changeing the status
-        for(Schedule s : sc){
-            if(s.getID().equals(sche.getID())){
-                String[] x = {sche.getID(), sche.getClassID().getID(), sche.getDate().toString(),
-                    sche.getStartTime().toString(), sche.getEndTime().toString(), 
-                    sche.getRoom().getID(), ScheStats.CANCELLED.toString()};
-                
-                updated.add(x);
-                
-                found = true;
-            } else{
-                String[] x = {s.getID(), s.getClassID().getID(), s.getDate().toString(),
-                    s.getStartTime().toString(), s.getEndTime().toString(), 
-                    s.getRoom().getID(), s.getStatus().toString()};
-                updated.add(x);
-            }
-        }
-        
-        if(found){
-            for(String[] u :updated){
-                CRUD.updateRecord(ROLE, new File("data", FileMenu.SCHEDULE), u);
-            }
+       
+        try{
+            String[] x = {sche.getID(), sche.getClassID().getID(), sche.getDate().toString(), 
+                sche.getStartTime().toString(), sche.getEndTime().toString(), sche.getRoom().getID(), status.toString()};
+            CRUD.updateRecord(ROLE, new File("data", FileMenu.SCHEDULE), x);
             return ScheError.SUCCESS;
+        }catch (NoSuchElementException e){
+            return ScheError.MISSING;
+        } catch (NullPointerException e){
+            return ScheError.MISSING;
         }
-        
-        return ScheError.MISSING;
     }
     
     public boolean isFuture(LocalDate date){
         return Schedule.DATENOW.isBefore(date);
     }
-    public ScheError completeSchedule(Schedule sche) {
-        if(sche == null){
-            return ScheError.MISSING;
-        }
-        if(!isFuture(sche.getDate())){ //ensure that the schedule that will be edited is the future class..
-            return ScheError.PAST_SCHE;
-        }
-        if(sche.getStatus() == ScheStats.CANCELLED){
-            return ScheError.CANCELLED_CLASS;
-        }
-        
-        boolean found = false;
-        
-        List<String[]> updated = new ArrayList<>();
-        //updated.add(header);
-        List<Schedule> sc = Schedule.loadSchedule();
-        // only changeing the status
-        for(Schedule s : sc){
-            if(s.getID().equals(sche.getID())){
-                String[] x = {sche.getID(), sche.getClassID().getID(), sche.getDate().toString(),
-                    sche.getStartTime().toString(), sche.getEndTime().toString(), 
-                    sche.getRoom().getID(), ScheStats.COMPLETED.toString()};
-                
-                updated.add(x);
-                
-                found = true;
-            } else{
-                String[] x = {s.getID(), s.getClassID().getID(), s.getDate().toString(),
-                    s.getStartTime().toString(), s.getEndTime().toString(), 
-                    s.getRoom().getID(), s.getStatus().toString()};
-                updated.add(x);
-            }
-        }
-        
-        if(found){
-            for(String[] u :updated){
-                CRUD.updateRecord(ROLE, new File("data", FileMenu.SCHEDULE), u);
-            }
-            return ScheError.SUCCESS;
-        }
-        
-        return ScheError.MISSING;
-    }
-    
+
 }

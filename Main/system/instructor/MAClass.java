@@ -12,6 +12,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 
 public class MAClass {
@@ -36,7 +37,6 @@ public class MAClass {
     private LocalDate sDate;
     private LocalDate eDate;
     private Room room;
-    private DayOfWeek dow;
     private double price;
     private ClassStats stat;
 
@@ -73,14 +73,28 @@ public class MAClass {
     public LocalTime getEndTime(){ return eTime;}
     public LocalDate getStartDate(){return sDate;}
     public LocalDate getEndDate(){ return eDate;}
-    public ClassStats getStatus(){return stat;}
+    public ClassStats getStatus(){
+
+                return stat;}
     public double getPrice(){return price;}    
     //can be change (mutators)
-    public void setMaxStudent(int maxStudent){this.maxStud = maxStudent;}
-    public void setClassName (String name){this.className = name;    }
-    public void setGrade (String grade){this.grade = grade;}
-    //for creating a class base
-    public void setInstructor (Instructor instructor){this.inst = instructor;}
+    
+    public void updateStatus(){
+        if(getEndDate().isBefore(LocalDate.now()) && stat == ClassStats.ACTIVE){
+            try{
+                String[] x = {classID, discipline, className, grade, Integer.toString(maxStud), inst.getId(),
+                room.getID(), sTime.toString(), eTime.toString(), sDate.toString(), eDate.toString(), ClassStats.INACTIVE.toString()
+            };
+            
+                CRUD.updateRecord(ManageSchedules.ROLE, new File("data", FileMenu.SCHEDULE), x);
+                stat = ClassStats.INACTIVE;
+            }catch (NoSuchElementException e){
+                System.out.println("Cannot update");
+            } catch (NullPointerException e){
+                System.out.println("Null values");
+            }
+        }
+    }
     
     
    
