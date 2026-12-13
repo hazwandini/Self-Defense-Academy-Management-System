@@ -55,7 +55,7 @@ public class Login{
     // Check whether the email is typed correclty or not..
     public boolean emailExists(String email, List<User> users){
         for(User u : users) {
-            if (u.getEmail().equalsIgnoreCase(email.trim())) {
+            if (u.getEmail().equalsIgnoreCase(email)) {
                 return true;
             }
         }
@@ -71,11 +71,11 @@ public class Login{
     // Authenticate the user...
     public LoginResult validLogin(){
         List<User> userList = loadUser();
-        
+        email =email.trim();
         if(!validEmail(email)) {
             return LoginResult.INVALID_EMAIL;
         }
-        email =email.trim();
+        
         if(!emailExists(email, userList)){
             return LoginResult.INCORRECT_PASSWORD_EMAIL;
         }
