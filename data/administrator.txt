@@ -2,3 +2,5 @@ staffID | password | role | name | email | phone | dob | gender | dateJoined
 ADM001 | admin001 | Administrator | Max | ADM001@mail.sda.edu.my | 0126478909 | 1994-01-12 | Male | 2013-06-08
 ADM002 | admin002 | Administrator | Nurul Huda | ADM002@mail.sda.edu.my | 0134455667 | 1992-03-30 | Female | 2016-04-12
 ADM003 | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A
+ADM004 | admin004 | Administrator | David | ADM004@mail.sda.edu.my | 0815484846 | 1995-08-30 | Male | 2026-12-04
+ADM005 | admin005 | Administrator | Aisyah Rahman | ADM005@mail.sda.edu.my | 0114332181 | 1998-07-02 | Female | 2019-02-07
